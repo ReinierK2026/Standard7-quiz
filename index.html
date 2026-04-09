@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InTASC Standard 7 — Plan Detective</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --ink: #1A1714;
+    --ink-muted: #6B6560;
+    --accent: #C45C2E;
+    --accent-light: #F2E4DC;
+    --accent-dark: #8F3D18;
+    --success: #2A6B4A;
+    --success-light: #D8EDE3;
+    --danger: #8F2020;
+    --danger-light: #F5DADA;
+    --gold: #B8882A;
+    --gold-light: #F5EDD4;
+    --border: rgba(26,23,20,0.12);
+    --border-strong: rgba(26,23,20,0.22);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; line-height: 1.6; }
+  .shell { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .site-header { text-align: center; padding: 3rem 0 2rem; border-bottom: 0.5px solid var(--border-strong); margin-bottom: 2.5rem; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 0.75rem; }
+  .site-header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; color: var(--ink); margin-bottom: 0.75rem; }
+  .site-header p { font-size: 15px; color: var(--ink-muted); max-width: 480px; margin: 0 auto; line-height: 1.7; }
+  .card { background: #fff; border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.25rem; }
+  .intro-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 1.5rem 0; }
+  .stat-box { background: var(--cream); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--accent); display: block; line-height: 1.1; }
+  .stat-label { font-size: 12px; color: var(--ink-muted); margin-top: 4px; display: block; }
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 6px; }
+  .field input { width: 100%; border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 10px 14px; font-size: 15px; font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); outline: none; transition: border-color 0.2s; }
+  .field input:focus { border-color: var(--accent); background: #fff; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 11px 22px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; background: transparent; color: var(--ink); transition: background 0.15s, transform 0.1s; text-decoration: none; }
+  .btn:hover { background: rgba(26,23,20,0.05); }
+  .btn:active { transform: scale(0.98); }
+  .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-accent:hover { background: var(--accent-dark); }
+  .btn-full { width: 100%; justify-content: center; }
+  .score-bar { display: flex; align-items: center; background: var(--ink); color: #fff; border-radius: var(--radius); overflow: hidden; margin-bottom: 1.5rem; }
+  .score-cell { padding: 14px 18px; text-align: center; border-right: 0.5px solid rgba(255,255,255,0.1); flex-shrink: 0; }
+  .score-cell .num { font-family: 'DM Serif Display', serif; font-size: 1.5rem; line-height: 1; display: block; }
+  .score-cell .lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.55; display: block; margin-top: 3px; }
+  .progress-cell { flex: 1; padding: 14px 18px; }
+  .progress-track { height: 4px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-text { font-size: 11px; opacity: 0.55; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pips { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); transition: background 0.3s; }
+  .pip.done { background: var(--success); }
+  .pip.current { background: var(--accent); }
+  .teacher-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .avatar-accent { background: var(--accent-light); color: var(--accent-dark); }
+  .avatar-gold   { background: var(--gold-light); color: var(--gold); }
+  .avatar-green  { background: var(--success-light); color: var(--success); }
+  .teacher-info .name { font-weight: 500; font-size: 15px; }
+  .teacher-info .grade { font-size: 13px; color: var(--ink-muted); }
+  .timer-pill { margin-left: auto; background: var(--accent-light); color: var(--accent); border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 600; min-width: 52px; text-align: center; transition: background 0.3s; }
+  .timer-pill.fast { background: var(--gold-light); color: var(--gold); }
+  .scenario-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+  .scenario-text { font-size: 15px; line-height: 1.75; color: var(--ink); background: var(--cream); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; padding: 1rem 1.15rem; margin-bottom: 1rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.25rem; }
+  .tag { font-size: 11px; font-weight: 500; background: var(--accent-light); color: var(--accent-dark); border-radius: 99px; padding: 3px 10px; }
+  .choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .choice { width: 100%; text-align: left; border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 13px 16px; font-size: 14px; font-family: 'DM Sans', sans-serif; cursor: pointer; background: #fff; color: var(--ink); transition: border-color 0.15s, background 0.15s, transform 0.1s; line-height: 1.55; display: flex; align-items: flex-start; gap: 10px; }
+  .choice:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .choice:active:not(:disabled) { transform: scale(0.99); }
+  .choice .choice-letter { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 1px; }
+  .choice.correct { background: var(--success-light); border-color: var(--success); color: var(--success); }
+  .choice.correct .choice-letter { background: var(--success); color: #fff; border-color: var(--success); }
+  .choice.wrong   { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+  .choice.wrong   .choice-letter { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .choice.reveal  { background: var(--success-light); border-color: var(--success); color: var(--success); opacity: 0.65; }
+  .feedback { border-radius: var(--radius); padding: 14px 16px; font-size: 14px; line-height: 1.7; margin-top: 8px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: var(--success); border-left: 3px solid var(--success); }
+  .feedback.wrong   { background: var(--danger-light); color: var(--danger); border-left: 3px solid var(--danger); }
+  .next-row { display: none; justify-content: flex-end; margin-top: 1rem; }
+  .next-row.show { display: flex; }
+  .final-hero { text-align: center; padding: 2rem 1rem 1.5rem; }
+  .trophy { font-size: 3.5rem; margin-bottom: 0.5rem; display: block; }
+  .final-score-big { font-family: 'DM Serif Display', serif; font-size: 4rem; color: var(--accent); line-height: 1; display: block; }
+  .final-of { font-size: 14px; color: var(--ink-muted); margin-bottom: 0.75rem; }
+  .final-msg { font-size: 15px; color: var(--ink-muted); line-height: 1.75; max-width: 440px; margin: 0 auto 1.5rem; }
+  .final-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .form-notice { background: var(--gold-light); border: 0.5px solid rgba(184,136,42,0.3); border-radius: var(--radius); padding: 1rem 1.15rem; font-size: 13px; color: var(--ink-muted); line-height: 1.65; margin-bottom: 1rem; }
+  .form-notice strong { color: var(--gold); }
+  .star-row { color: var(--gold); font-size: 1.4rem; letter-spacing: 4px; margin-bottom: 0.5rem; }
+  .hidden { display: none !important; }
+  .mt-1 { margin-top: 1rem; }
+  @media (max-width: 480px) {
+    .score-cell { padding: 10px 12px; }
+    .score-cell .num { font-size: 1.2rem; }
+    .card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="site-header">
+    <p class="eyebrow">InTASC Standard 7 — Planning for Instruction</p>
+    <h1>Plan Detective</h1>
+    <p>Six real-world classroom scenarios. Identify the best planning decision aligned to Standard 7. Earn points for accuracy and speed.</p>
+  </header>
+
+  <!-- INTRO -->
+  <div id="screen-intro">
+    <div class="card">
+      <div class="intro-stats">
+        <div class="stat-box"><span class="stat-num">6</span><span class="stat-label">scenarios</span></div>
+        <div class="stat-box"><span class="stat-num">10</span><span class="stat-label">pts each</span></div>
+        <div class="stat-box"><span class="stat-num">+5</span><span class="stat-label">speed bonus</span></div>
+      </div>
+      <p style="font-size:14px;color:var(--ink-muted);margin-bottom:1.5rem;line-height:1.7;">Each scenario presents a real classroom challenge. Choose the response that best reflects Standard 7 planning principles. Answer in under 20 seconds for a speed bonus!</p>
+      <div class="field">
+        <label>Your name</label>
+        <input type="text" id="input-name" placeholder="e.g. Maria Santos" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Your email</label>
+        <input type="email" id="input-email" placeholder="e.g. maria@school.edu" autocomplete="email">
+      </div>
+      <div class="form-notice">
+        <strong>Privacy note:</strong> Your name and score are submitted to the instructor's private results sheet when you finish. Your answers are not visible to other participants.
+      </div>
+      <button class="btn btn-accent btn-full" onclick="startGame()">Begin →</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="hidden">
+    <div class="score-bar">
+      <div class="score-cell">
+        <span class="num" id="score-display">0</span>
+        <span class="lbl">Points</span>
+      </div>
+      <div class="score-cell">
+        <span class="num" id="streak-display">0</span>
+        <span class="lbl">Streak</span>
+      </div>
+      <div class="progress-cell">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="progress-text" id="progress-text">Scenario 1 of 6</div>
+      </div>
+    </div>
+    <div class="pips" id="pips"></div>
+    <div class="card">
+      <div class="teacher-row">
+        <div class="avatar avatar-accent" id="teacher-avatar">MS</div>
+        <div class="teacher-info">
+          <div class="name" id="teacher-name">Ms. Santos</div>
+          <div class="grade" id="teacher-grade">Grade 5 — Math</div>
+        </div>
+        <div class="timer-pill" id="timer-pill">0s</div>
+      </div>
+      <div class="scenario-label">Scenario</div>
+      <div class="scenario-text" id="scenario-text"></div>
+      <div class="tags" id="tags"></div>
+      <p style="font-size:11px;font-weight:500;color:var(--ink-muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px;">What should this teacher do?</p>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row" id="next-row">
+        <button class="btn btn-accent" onclick="nextScenario()">Next scenario →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div id="screen-final" class="hidden">
+    <div class="card">
+      <div class="final-hero">
+        <span class="trophy" id="trophy">🎓</span>
+        <div class="star-row" id="stars">★★★</div>
+        <span class="final-score-big" id="final-num">0</span>
+        <div class="final-of">out of 60 points</div>
+        <p class="final-msg" id="final-msg"></p>
+        <div class="final-stats">
+          <div class="stat-box"><span class="stat-num" id="f-correct">0/6</span><span class="stat-label">correct</span></div>
+          <div class="stat-box"><span class="stat-num" id="f-bonus">0</span><span class="stat-label">bonus pts</span></div>
+          <div class="stat-box"><span class="stat-num" id="f-streak">0</span><span class="stat-label">best streak</span></div>
+        </div>
+      </div>
+      <div class="form-notice" id="submit-status">Submitting your results to the instructor…</div>
+      <button class="btn btn-accent btn-full mt-1" onclick="playAgain()">Play again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ── Google Forms — already configured, no editing needed ── */
+const GOOGLE_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfhYXhLdLr5nW1etIACmf0KGkaXv1CbryIiOQpq7ufxTQGd-A/formResponse';
+const FORM_FIELDS = {
+  name:    'entry.446375298',
+  email:   'entry.1583678567',
+  score:   'entry.1417943261',
+  correct: 'entry.1413360869',
+  bonus:   'entry.1977325442',
+  streak:  'entry.424662342',
+  details: 'entry.313936221',
+};
+
+const SCENARIOS = [
+  {
+    teacher:'Ms. Santos', grade:'Grade 5 — Math', initials:'MS', avatarClass:'avatar-accent',
+    scenario:'Ms. Santos is planning a fractions unit. She reviews last year\'s test scores and sees many students struggled. She decides to reteach fractions exactly the same way — same worksheets, same sequence — because the curriculum guide says so.',
+    tags:['Assessment data','Curriculum alignment','Differentiation'],
+    choices:[
+      {text:'Follow the curriculum guide exactly as written — consistency matters most.', correct:false},
+      {text:'Use the assessment data to identify misconceptions and redesign instruction to address specific gaps.', correct:true},
+      {text:'Skip fractions and move forward since students clearly find it hard.', correct:false},
+      {text:'Send extra worksheets home for parents to review with students.', correct:false},
+    ],
+    feedback:'Standard 7 requires teachers to use assessment data to inform and revise planning — not simply repeat what didn\'t work. Redesigning instruction based on identified gaps is the hallmark of intentional, evidence-based planning.'
+  },
+  {
+    teacher:'Mr. Okonkwo', grade:'Grade 8 — ELA', initials:'MO', avatarClass:'avatar-gold',
+    scenario:'Mr. Okonkwo is planning a persuasive writing unit. His class includes 3 English Language Learners, 2 students with IEPs, and several high-achieving writers. He writes one lesson plan with identical objectives and activities for all 28 students.',
+    tags:['Differentiation','IEP compliance','Diverse learners'],
+    choices:[
+      {text:'It\'s fine — the same rigorous standard should apply to all students equally.', correct:false},
+      {text:'Modify plans only for students with IEPs, since that is legally required.', correct:false},
+      {text:'Design the unit with tiered supports, ELL scaffolds, and extension tasks built in from the start.', correct:true},
+      {text:'Ask the special education co-teacher to plan a separate lesson for struggling students.', correct:false},
+    ],
+    feedback:'Standard 7 calls for planning that supports EVERY student in meeting rigorous goals — meaning differentiation is woven into the original plan from the beginning, not added as an afterthought or delegated away.'
+  },
+  {
+    teacher:'Dr. Lee', grade:'High School — Biology', initials:'DL', avatarClass:'avatar-green',
+    scenario:'Dr. Lee wants students to understand cellular respiration. She plans a detailed 3-day lecture series with slides and note-taking. The written learning goal states: "Students will sit through a presentation on cellular respiration."',
+    tags:['Learning goals','Rigor','Student engagement'],
+    choices:[
+      {text:'The plan is strong — three days ensures thorough coverage of the content.', correct:false},
+      {text:'Rewrite the goals to describe what students will DO and KNOW, then redesign activities to match.', correct:true},
+      {text:'Add a quiz on day three to make the plan more rigorous.', correct:false},
+      {text:'Shorten the lecture to one day and use the other two for free study time.', correct:false},
+    ],
+    feedback:'Standard 7 centres planning on rigorous LEARNING GOALS — what students will understand, apply, and demonstrate. Goals that describe teacher behaviour ("sit through a presentation") are not student-centred. Strong planning always begins with clear, measurable student outcomes.'
+  },
+  {
+    teacher:'Ms. Rivera', grade:'Grade 3 — Social Studies', initials:'MR', avatarClass:'avatar-accent',
+    scenario:'Ms. Rivera teaches in a predominantly Latino community near the US-Mexico border. She is planning a unit on community helpers, but all her materials feature only suburban, Anglo characters with no connection to her students\' cultural or community context.',
+    tags:['Community context','Cultural relevance','Engagement'],
+    choices:[
+      {text:'The district-approved curriculum should be used exactly as provided.', correct:false},
+      {text:'Add a single "diversity day" at the end of the unit to address representation.', correct:false},
+      {text:'Integrate local community heroes, cultural traditions, and bilingual resources throughout the unit from the start.', correct:true},
+      {text:'Ask students to research their own families as homework to fill the gap.', correct:false},
+    ],
+    feedback:'Standard 7 explicitly requires teachers to draw on knowledge of learners AND community context when planning. Culturally relevant planning is not an add-on — it is embedded from the beginning to make learning meaningful and accessible for every student.'
+  },
+  {
+    teacher:'Mr. Thompson', grade:'Grade 10 — History', initials:'MT', avatarClass:'avatar-gold',
+    scenario:'Mr. Thompson plans his WWI unit in isolation — no connections to geography, economics, literature, or current events — even though his school has an active cross-disciplinary team-teaching initiative.',
+    tags:['Cross-disciplinary skills','Transfer','Collaboration'],
+    choices:[
+      {text:'History class should stay focused on history — mixing subjects confuses students.', correct:false},
+      {text:'Collaborate with the English, Geography, and Economics teachers to weave cross-disciplinary connections into the unit.', correct:true},
+      {text:'Briefly mention that WWI affected the economy without formally planning the connection.', correct:false},
+      {text:'Let students choose one other subject to connect for extra credit on their own.', correct:false},
+    ],
+    feedback:'Standard 7 calls for planning that incorporates cross-disciplinary skills. Deep planning means identifying where content naturally connects across subjects and deliberately designing those bridges — not leaving it to chance or extra credit.'
+  },
+  {
+    teacher:'Ms. Nguyen', grade:'Grade 7 — Science', initials:'MN', avatarClass:'avatar-green',
+    scenario:'Ms. Nguyen finishes a unit on ecosystems. Reflecting on her exit tickets, she sees that 60% of students didn\'t grasp food webs. The next unit starts Monday. She decides to move forward as planned because "there isn\'t time to go back."',
+    tags:['Formative assessment','Responsive planning','Rigor'],
+    choices:[
+      {text:'Move forward — the pacing guide is set and the next unit builds on this one anyway.', correct:false},
+      {text:'Revise Monday\'s plan to embed a focused reteach of food webs before introducing new content.', correct:true},
+      {text:'Record the gap in the grade book and revisit it on the final exam.', correct:false},
+      {text:'Message parents asking them to review food webs with students at home.', correct:false},
+    ],
+    feedback:'Standard 7 treats planning as ongoing and responsive. Formative data — including exit tickets — should feed directly back into planning decisions. A teacher who adjusts plans based on evidence of learning is demonstrating exactly what Standard 7 looks like in practice.'
+  },
+];
+
+let playerName = '', playerEmail = '';
+let current = 0, score = 0, streak = 0, bestStreak = 0, bonusTotal = 0, correctCount = 0;
+let timerStart, timerInterval, timerSec = 0, answered = false;
+let results = [];
+const LETTERS = ['A','B','C','D'];
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+function $(id) { return document.getElementById(id); }
+
+function startGame() {
+  playerName  = $('input-name').value.trim()  || 'Anonymous';
+  playerEmail = $('input-email').value.trim() || '';
+  $('screen-intro').classList.add('hidden');
+  $('screen-game').classList.remove('hidden');
+  current = 0; score = 0; streak = 0; bestStreak = 0; bonusTotal = 0; correctCount = 0;
+  results = [];
+  loadScenario();
+}
+
+function loadScenario() {
+  answered = false;
+  const s = SCENARIOS[current];
+  $('score-display').textContent  = score;
+  $('streak-display').textContent = streak;
+  $('progress-fill').style.width  = (current / SCENARIOS.length * 100) + '%';
+  $('progress-text').textContent  = 'Scenario ' + (current + 1) + ' of ' + SCENARIOS.length;
+  $('pips').innerHTML = SCENARIOS.map(function(_,i) {
+    return '<div class="pip ' + (i < current ? 'done' : i === current ? 'current' : '') + '"></div>';
+  }).join('');
+  const av = $('teacher-avatar');
+  av.textContent = s.initials;
+  av.className   = 'avatar ' + s.avatarClass;
+  $('teacher-name').textContent  = s.teacher;
+  $('teacher-grade').textContent = s.grade;
+  $('scenario-text').textContent = s.scenario;
+  $('tags').innerHTML = s.tags.map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('');
+  const shuffled = shuffle(s.choices.slice());
+  $('choices').innerHTML = shuffled.map(function(c, i) {
+    return '<button class="choice" onclick="selectChoice(this,' + c.correct + ',\'' + escHtml(c.text) + '\')" data-correct="' + c.correct + '">'
+      + '<span class="choice-letter">' + LETTERS[i] + '</span>'
+      + '<span>' + escHtml(c.text) + '</span>'
+      + '</button>';
+  }).join('');
+  $('feedback').className = 'feedback';
+  $('feedback').textContent = '';
+  $('next-row').className = 'next-row';
+  timerSec = 0;
+  $('timer-pill').textContent = '0s';
+  $('timer-pill').className   = 'timer-pill';
+  clearInterval(timerInterval);
+  timerStart = Date.now();
+  timerInterval = setInterval(function() {
+    if (!answered) {
+      timerSec = Math.round((Date.now() - timerStart) / 1000);
+      $('timer-pill').textContent = timerSec + 's';
+      $('timer-pill').className = timerSec <= 20 ? 'timer-pill fast' : 'timer-pill';
+    }
+  }, 500);
+}
+
+function selectChoice(btn, correct, chosenText) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const elapsed = Math.round((Date.now() - timerStart) / 1000);
+  const s = SCENARIOS[current];
+  document.querySelectorAll('.choice').forEach(function(b) { b.disabled = true; });
+  var bonusEarned = 0;
+  if (correct) {
+    btn.classList.add('correct');
+    score += 10;
+    if (elapsed <= 20) { score += 5; bonusTotal += 5; bonusEarned = 5; }
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    correctCount++;
+    $('feedback').className = 'feedback correct show';
+    $('feedback').innerHTML = '<strong>Correct!' + (elapsed <= 20 ? ' +5 speed bonus!' : '') + '</strong> ' + s.feedback;
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    document.querySelectorAll('.choice').forEach(function(b) {
+      if (b.dataset.correct === 'true') b.classList.add('reveal');
+    });
+    $('feedback').className = 'feedback wrong show';
+    $('feedback').innerHTML = '<strong>Not quite.</strong> ' + s.feedback;
+  }
+  $('score-display').textContent  = score;
+  $('streak-display').textContent = streak;
+  $('next-row').className = 'next-row show';
+  results.push({ scenario: current + 1, teacher: s.teacher, chosen: chosenText, correct: correct, time: elapsed, bonus: bonusEarned });
+}
+
+function nextScenario() {
+  current++;
+  if (current >= SCENARIOS.length) { showFinal(); return; }
+  loadScenario();
+}
+
+function showFinal() {
+  $('screen-game').classList.add('hidden');
+  $('screen-final').classList.remove('hidden');
+  var pct = score / 60;
+  var stars, trophy, msg;
+  if (pct >= 0.83)     { stars = '★★★'; trophy = '🎓'; msg = 'Outstanding! You have a strong command of Standard 7 planning principles. Your intentional, student-centred approach will make a real difference in your classroom.'; }
+  else if (pct >= 0.5) { stars = '★★☆'; trophy = '📋'; msg = 'Good work! You understand the core ideas of Standard 7. Revisit the scenarios you missed to sharpen your planning instincts further.'; }
+  else                 { stars = '★☆☆'; trophy = '📚'; msg = 'Keep going! Standard 7 is rich and nuanced. Reviewing the feedback on each scenario will help you build stronger planning habits.'; }
+  $('trophy').textContent    = trophy;
+  $('stars').textContent     = stars;
+  $('final-num').textContent = score;
+  $('final-msg').textContent = msg;
+  $('f-correct').textContent = correctCount + '/6';
+  $('f-bonus').textContent   = bonusTotal;
+  $('f-streak').textContent  = bestStreak;
+  submitToGoogleForms();
+}
+
+function submitToGoogleForms() {
+  var detailLines = results.map(function(r) {
+    return 'Q' + r.scenario + ' (' + r.teacher + '): ' + (r.correct ? 'CORRECT' : 'WRONG') + ' in ' + r.time + 's' + (r.bonus ? ' (+bonus)' : '') + ' — "' + r.chosen + '"';
+  }).join(' | ');
+  var data = new FormData();
+  data.append(FORM_FIELDS.name,    playerName);
+  data.append(FORM_FIELDS.email,   playerEmail);
+  data.append(FORM_FIELDS.score,   score);
+  data.append(FORM_FIELDS.correct, correctCount + '/6');
+  data.append(FORM_FIELDS.bonus,   bonusTotal);
+  data.append(FORM_FIELDS.streak,  bestStreak);
+  data.append(FORM_FIELDS.details, detailLines);
+  fetch(GOOGLE_FORM_ACTION, { method: 'POST', body: data, mode: 'no-cors' })
+    .then(function() {
+      $('submit-status').innerHTML = '<strong>Results submitted!</strong> Your score has been sent to the instructor\'s private results sheet.';
+    })
+    .catch(function() {
+      $('submit-status').innerHTML = '<strong>Submission failed.</strong> Please let your instructor know your score manually: ' + score + '/60.';
+    });
+}
+
+function playAgain() {
+  $('screen-final').classList.add('hidden');
+  $('screen-intro').classList.remove('hidden');
+  $('input-name').value  = playerName;
+  $('input-email').value = playerEmail;
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+</body>
+</html>
